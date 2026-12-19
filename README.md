@@ -1,161 +1,82 @@
-# 🚁 Real-Time Drone Detection & Physical Alert System  
-### ESP32 • MQTT • YOLO • Computer Vision
+# Real-Time Drone Detection & IoT Alert System
 
----
+A computer vision and embedded systems prototype that identifies drones in webcam or recorded video, displays detection results in a desktop application, and exchanges detection events with an ESP32-based alert subsystem over MQTT.
 
-## 📌 Project Overview
-With the increasing use of drones in both civilian and restricted areas, the need for **low-cost, real-time drone detection systems** has become critical.
+**Python · YOLO · OpenCV · PyQt5 · ESP32 · MQTT**
 
-This project presents a **complete end-to-end drone detection system**, starting from **dataset research and model training**, all the way to **real-time detection**, **confidence thresholding**, and **integration with a real physical alarm using ESP32 via MQTT**.
+## Key capabilities
 
-The main objective is to support the development of **affordable and scalable drone detection devices**, especially for environments with limited resources.
+- Webcam and recorded-video input with live detection overlays.
+- YOLO object detection with confidence filtering and duplicate-box suppression.
+- Desktop dashboard with video controls, adjustable inference settings, detection counts, and FPS display.
+- Background video-processing thread to keep the interface responsive.
+- MQTT connection management and detection-event messaging for a separate embedded alert prototype.
+- Model training artifacts and evaluation plots tracked in the repository.
 
----
+## Architecture
 
-## 🔍 Dataset Research & Preparation
+```mermaid
+flowchart LR
+    V[Camera or video file] --> C[OpenCV]
+    C --> Y[YOLO inference]
+    Y --> F[Detection filtering]
+    F --> UI[PyQt desktop dashboard]
+    F --> M[MQTT event layer]
+    M --> E[ESP32 alert prototype]
+```
 
-### 📊 Data Collection
-Drone images were collected from multiple public and research datasets, covering different:
+The Python application separates video processing, detection post-processing, MQTT communication and presentation through classes such as VideoThread, DetectionEnhancer, MQTTManager and DroneDetectionApp. This enables model experiments and UI interactions in one local demonstrator.
 
-- Drone sizes and models  
-- Altitudes and distances  
-- Backgrounds (sky, urban areas, buildings)  
-- Lighting and weather conditions  
+## Model development and evaluation
 
-Non-drone images were also included to reduce false positives.
+The project uses an annotated, single-class drone dataset and YOLO-format object detection training. Dataset preparation included image augmentation and bounding-box labeling, as described in the original project documentation.
 
----
+The repository includes evaluation artifacts for precision, recall and training progress:
 
-### 🏷️ Data Annotation
-- All images were labeled using **bounding boxes**
-- Single class used: `drone`
-- Annotation format compatible with **YOLO (Ultralytics)**
+- [Precision-recall curve](Model%20Performance/PR_curve.png)
+- [Precision curve](Model%20Performance/P_curve.png) and [recall curve](Model%20Performance/R_curve.png)
+- [Normalized confusion matrix](Model%20Performance/confusion_matrix_normalized.png)
+- [Training results](Model%20Performance/results.png)
 
----
+Performance depends on the test data, camera conditions and hardware. No numerical accuracy or throughput guarantee is claimed.
 
-### 🔄 Data Preprocessing & Augmentation
-- Image resizing  
-- Brightness & contrast variation  
-- Horizontal flipping  
-- Background complexity variation  
+## Technology stack
 
----
+| Area | Tools |
+| --- | --- |
+| Object detection | Ultralytics YOLO |
+| Video processing | OpenCV, NumPy |
+| Desktop interface | PyQt5, Qt threads and signals |
+| IoT communication | MQTT, Paho MQTT |
+| Embedded system | ESP32 firmware |
 
-## 🧠 Model Training
-
-### 🤖 Model Architecture
-The system is based on **YOLO (You Only Look Once)** using the **Ultralytics framework**, selected for:
-
-- High inference speed  
-- Strong performance on small objects  
-- Real-time detection capability  
-
----
-
-### 🏋️ Training Process
-- Framework: `Ultralytics YOLO`
-- Input: Annotated drone dataset
-- Output: Bounding boxes with confidence scores
-- Optimization: Localization + classification loss
-
----
-
-## 🎯 Real-Time Detection Logic
-
-### 📸 Frame-by-Frame Inference
-The trained model processes live camera input:
-
-1. Capture video frame  
-2. Run YOLO inference  
-3. Extract bounding boxes & confidence scores  
-4. Draw detection overlays in real-time  
-
----
-
-### ⚖️ Confidence Threshold
-To minimize false alarms, a confidence threshold is applied:
+## Repository structure
 
 ```text
-if confidence >= threshold:
-    Drone Detected
-else:
-    Ignore detection
-The threshold was tuned experimentally to balance accuracy and reliability.
+FINAL INTERFACE.py     Desktop application and inference
+Models/                Trained model artifacts
+train/                 Model training materials
+Model Performance/     Evaluation figures
+esp32_code/            Embedded alert prototype
+requirements.txt       Python dependencies
 ```
----
-## 🔔 Hardware Integration (ESP32)
-### 🌐 MQTT Communication
-To connect the detection system with real hardware:
 
-Python publishes detection events via MQTT
+## Local demonstration
 
-ESP32 subscribes to the alert topic
+Use a Python environment compatible with the listed ML dependencies. From the repository root:
 
-Lightweight and low-latency communication
----
+```bash
+python -m venv .venv
+# Activate the virtual environment for your operating system
+python -m pip install -r requirements.txt
+python -m pip install PyQt5
+python "FINAL INTERFACE.py"
+```
 
-### 🔌 Physical Alarm System
-When a drone is detected:
+PyQt5 is imported by the desktop application but is not currently declared in requirements.txt. The application expects the local model artifact at Models/drone_detect.pt; ensure the model file is available. For a software-only demonstration, use an appropriate prerecorded test video or camera input and leave hardware disconnected. MQTT configuration is intended for an isolated test environment, not a public deployment.
 
-Detection signal is published
+## Project scope
 
-ESP32 receives the message
+This is a research and educational detection/notification prototype, not a certified surveillance or safety system. Reliability under unseen lighting, backgrounds, distance and weather requires additional validation. Secure MQTT configuration and reproducible dependency management are further engineering improvements.
 
-Physical alarm (buzzer / LED) is activated
-
-Alarm remains active while detection continues
-
----
-## 🧩 System Architecture
-
-Camera
-  ↓
-YOLO Detection
-  ↓
-Confidence Threshold
-  ↓
-MQTT Publish
-  ↓
-ESP32
-  ↓
-Physical Alarm
-
----
-
-### 🛠️ Technologies Used
-Python
-
-OpenCV
-
-Ultralytics YOLO
-
-NumPy
-
-MQTT (paho-mqtt)
-
-ESP32
-
----
-
-## 🚀 Future Improvements
-Multi-class detection (drones vs birds)
-
-Edge AI deployment
-
-Multi-camera support
-
-Sensor fusion (audio / radar)
-
-Battery-powered ESP32 module
-
----
-
-
-## 👤 Author
-### Bashar Alkhawlani
-### Computer Engineering – AI & Computer Vision
-
----
-
-### ⭐ Support
-If you find this project useful, please consider giving it a ⭐ on GitHub.
+**Author:** Bashar Alkhawlani — Computer Vision & Embedded Systems.
